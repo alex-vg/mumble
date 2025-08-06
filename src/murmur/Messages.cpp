@@ -1722,6 +1722,54 @@ void Server::msgTextMessage(ServerUser *uSource, MumbleProto::TextMessage &msg) 
 	// Actually send the original message to the affected users
 	foreach (ServerUser *u, users) { sendMessage(u, msg); }
 
+	// Store message in channel history for future replay
+	if (Meta::mp->iMessageHistorySize > 0) {
+		// Create history message entry
+		Channel::HistoryMessage histMsg;
+		histMsg.actorSession = uSource->uiSession;
+		histMsg.messageText = text;
+		histMsg.channels = tm.qlChannels;
+		histMsg.trees = tm.qlTrees;
+		histMsg.sessions = tm.qlSessions;
+
+		// Add to history of each target channel
+		for (int i = 0; i < msg.channel_id_size(); ++i) {
+			unsigned int channelId = msg.channel_id(i);
+			Channel *c = qhChannels.value(channelId);
+			if (c) {
+				c->messageHistory.push_back(histMsg);
+				// Maintain size limit (circular buffer behavior)
+				while (c->messageHistory.size() > static_cast<size_t>(Meta::mp->iMessageHistorySize)) {
+					c->messageHistory.pop_front();
+				}
+			}
+		}
+
+		// For tree messages, add to all affected channels
+		QQueue<Channel *> treeQueue;
+		for (int i = 0; i < msg.tree_id_size(); ++i) {
+			unsigned int treeId = msg.tree_id(i);
+			Channel *c = qhChannels.value(treeId);
+			if (c) {
+				treeQueue.enqueue(c);
+			}
+		}
+
+		while (!treeQueue.isEmpty()) {
+			Channel *c = treeQueue.dequeue();
+			// Add message to this channel's history
+			c->messageHistory.push_back(histMsg);
+			// Maintain size limit
+			while (c->messageHistory.size() > static_cast<size_t>(Meta::mp->iMessageHistorySize)) {
+				c->messageHistory.pop_front();
+			}
+			// Add sub-channels to queue
+			foreach (Channel *sub, c->qlChannels) {
+				treeQueue.enqueue(sub);
+			}
+		}
+	}
+
 	// Emit the signal for RPC consumers
 	emit userTextMessage(uSource, tm);
 }

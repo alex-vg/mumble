@@ -2062,6 +2062,31 @@ void Server::userEnterChannel(User *p, Channel *c, MumbleProto::UserState &mpus)
 	sendClientPermission(static_cast< ServerUser * >(p), c);
 	if (c->cParent)
 		sendClientPermission(static_cast< ServerUser * >(p), c->cParent);
+
+	// Replay message history to the user joining the channel
+	if (Meta::mp->iMessageHistorySize > 0 && !c->messageHistory.empty()) {
+		ServerUser *su = static_cast<ServerUser *>(p);
+		for (const Channel::HistoryMessage &histMsg : c->messageHistory) {
+			// Create TextMessage proto for replay
+			MumbleProto::TextMessage replayMsg;
+			replayMsg.set_actor(histMsg.actorSession);
+			replayMsg.set_message(u8(histMsg.messageText));
+			
+			// Set the target information from the original message
+			for (unsigned int channelId : histMsg.channels) {
+				replayMsg.add_channel_id(channelId);
+			}
+			for (unsigned int treeId : histMsg.trees) {
+				replayMsg.add_tree_id(treeId);
+			}
+			for (unsigned int sessionId : histMsg.sessions) {
+				replayMsg.add_session(sessionId);
+			}
+			
+			// Send the historical message to the joining user
+			sendMessage(su, replayMsg);
+		}
+	}
 }
 
 bool Server::hasPermission(ServerUser *p, Channel *c, QFlags< ChanACL::Perm > perm) {

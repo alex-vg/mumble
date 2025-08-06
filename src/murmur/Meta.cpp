@@ -69,6 +69,7 @@ MetaParams::MetaParams() {
 	iMaxListenerProxiesPerUser = -1;
 	iMaxTextMessageLength      = 5000;
 	iMaxImageMessageLength     = 131072;
+	iMessageHistorySize        = 1000;
 	legacyPasswordHash         = false;
 	kdfIterations              = -1;
 	bAllowHTML                 = true;
@@ -279,6 +280,7 @@ void MetaParams::read(QString fname) {
 	iTimeout              = typeCheckedFromSettings("timeout", iTimeout);
 	iMaxTextMessageLength = typeCheckedFromSettings("textmessagelength", iMaxTextMessageLength);
 	iMaxImageMessageLength     = typeCheckedFromSettings("imagemessagelength", iMaxImageMessageLength);
+	iMessageHistorySize        = typeCheckedFromSettings("message_history_size", iMessageHistorySize);
 	legacyPasswordHash         = typeCheckedFromSettings("legacypasswordhash", legacyPasswordHash);
 	kdfIterations              = typeCheckedFromSettings("kdfiterations", -1);
 	bAllowHTML                 = typeCheckedFromSettings("allowhtml", bAllowHTML);
@@ -401,6 +403,7 @@ void MetaParams::read(QString fname) {
 	qmConfig.insert(QLatin1String("port"), QString::number(usPort));
 	qmConfig.insert(QLatin1String("timeout"), QString::number(iTimeout));
 	qmConfig.insert(QLatin1String("textmessagelength"), QString::number(iMaxTextMessageLength));
+	qmConfig.insert(QLatin1String("message_history_size"), QString::number(iMessageHistorySize));
 	qmConfig.insert(QLatin1String("legacypasswordhash"),
 					legacyPasswordHash ? QLatin1String("true") : QLatin1String("false"));
 	qmConfig.insert(QLatin1String("kdfiterations"), QString::number(kdfIterations));

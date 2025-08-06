@@ -13,6 +13,8 @@
 #include <QtCore/QSet>
 #include <QtCore/QString>
 
+#include <deque>
+
 #ifdef MUMBLE
 #	include <atomic>
 #	include "ChannelFilterMode.h"
@@ -64,6 +66,17 @@ public:
 	/// channel is given by the server's "usersperchannel"
 	/// setting.
 	unsigned int uiMaxUsers;
+
+	/// Message history storage - stores recent text messages for replay on join
+	/// Each entry contains: {actor_session, message_text, target_channels, target_trees, target_sessions}
+	struct HistoryMessage {
+		unsigned int actorSession;
+		QString messageText;
+		QList<unsigned int> channels;
+		QList<unsigned int> trees;
+		QList<unsigned int> sessions;
+	};
+	std::deque<HistoryMessage> messageHistory;
 
 	Channel(unsigned int id, const QString &name, QObject *p = nullptr);
 	~Channel();

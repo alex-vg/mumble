@@ -51,6 +51,7 @@ public:
 	int iRememberChanDuration;
 	int iMaxTextMessageLength;
 	int iMaxImageMessageLength;
+	int iMessageHistorySize;
 	int iOpusThreshold;
 	int iChannelNestingLimit;
 	int iChannelCountLimit;
