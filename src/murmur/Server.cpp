@@ -2067,6 +2067,11 @@ void Server::userEnterChannel(User *p, Channel *c, MumbleProto::UserState &mpus)
 	if (Meta::mp->iMessageHistorySize > 0 && !c->messageHistory.empty()) {
 		ServerUser *su = static_cast<ServerUser *>(p);
 		for (const Channel::HistoryMessage &histMsg : c->messageHistory) {
+			// Skip empty messages
+			if (histMsg.messageText.isEmpty()) {
+				continue;
+			}
+			
 			// Create TextMessage proto for replay
 			MumbleProto::TextMessage replayMsg;
 			replayMsg.set_actor(histMsg.actorSession);

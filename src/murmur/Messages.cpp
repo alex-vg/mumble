@@ -1723,7 +1723,7 @@ void Server::msgTextMessage(ServerUser *uSource, MumbleProto::TextMessage &msg) 
 	foreach (ServerUser *u, users) { sendMessage(u, msg); }
 
 	// Store message in channel history for future replay
-	if (Meta::mp->iMessageHistorySize > 0) {
+	if (Meta::mp->iMessageHistorySize > 0 && !text.isEmpty()) {
 		// Create history message entry
 		Channel::HistoryMessage histMsg;
 		histMsg.actorSession = uSource->uiSession;
